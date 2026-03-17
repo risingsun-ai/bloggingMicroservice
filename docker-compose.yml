@@ -1,0 +1,150 @@
+services:
+  # ═══════════ RabbitMQ ═══════════
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: mqc_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: password
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ═══════════ MySQL Databases ═══════════
+  mysql-identity:
+    image: mysql:8.0
+    container_name: db_identity
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: identity_db
+    ports:
+      - "33061:3306"
+    volumes:
+      - identity_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-article:
+    image: mysql:8.0
+    container_name: db_article
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: article_db
+    ports:
+      - "33062:3306"
+    volumes:
+      - article_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-analytics:
+    image: mysql:8.0
+    container_name: db_analytics
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: analytics_db
+    ports:
+      - "33063:3306"
+    volumes:
+      - analytics_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ═══════════ Microservices ═══════════
+  identity-service:
+    build:
+      context: .
+      dockerfile: identity-service/Dockerfile
+    container_name: identity_service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DB_HOST=mysql-identity
+      - DB_PORT=3306
+      - DB_NAME=identity_db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+      - JWT_SECRET=super_secret_dev_key
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mysql-identity:
+        condition: service_healthy
+
+  article-service:
+    build:
+      context: .
+      dockerfile: article-service/Dockerfile
+    container_name: article_service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - DB_HOST=mysql-article
+      - DB_PORT=3306
+      - DB_NAME=article_db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+      - JWT_SECRET=super_secret_dev_key
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mysql-article:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    container_name: notification_service
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  analytics-service:
+    build:
+      context: .
+      dockerfile: analytics-service/Dockerfile
+    container_name: analytics_service
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - DB_HOST=mysql-analytics
+      - DB_PORT=3306
+      - DB_NAME=analytics_db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mysql-analytics:
+        condition: service_healthy
+
+volumes:
+  identity_data:
+  article_data:
+  analytics_data:

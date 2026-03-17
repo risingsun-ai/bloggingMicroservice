@@ -1,0 +1,26 @@
+{
+  "name": "analytics-service",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest --forceExit --detectOpenHandles"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "sequelize": "^6.37.3",
+    "mysql2": "^3.11.0",
+    "amqplib": "^0.10.4",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "cors": "^2.8.5",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "@jest/globals": "^29.7.0",
+    "supertest": "^6.3.4"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.env
+README.poul.md
+package-lock.json
+iarchitecture_blueprint.md
+implementation_plan.md
+walkthrough.md
