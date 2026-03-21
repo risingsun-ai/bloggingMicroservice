@@ -7,7 +7,8 @@ const sequelize = new Sequelize(
   {
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT, 10) || 3306,
-    dialect: 'mysql',
+    dialect: process.env.DB_DIALECT || 'mysql',
+    storage: process.env.DB_STORAGE, // used for sqlite
     logging: false,
   },
 );
