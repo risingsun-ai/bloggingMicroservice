@@ -11,16 +11,19 @@ api_request() {
   local url=$2
   local body=$3
   local token=$4
-  
-  local auth_header=""
+
   if [ -n "$token" ]; then
-    auth_header="-H \"Authorization: Bearer $token\""
-  fi
-  
-  if [ -n "$body" ]; then
-    curl -s -X $method "$url" -H "Content-Type: application/json" $auth_header -d "$body"
+    if [ -n "$body" ]; then
+      curl -s -X $method "$url" -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d "$body"
+    else
+      curl -s -X $method "$url" -H "Authorization: Bearer $token"
+    fi
   else
-    curl -s -X $method "$url" $auth_header
+    if [ -n "$body" ]; then
+      curl -s -X $method "$url" -H "Content-Type: application/json" -d "$body"
+    else
+      curl -s -X $method "$url"
+    fi
   fi
 }
 
@@ -58,7 +61,7 @@ echo "✅ Article created ($ART_STATUS), ID: $ART_ID"
 
 echo "► 4. Publishing the Article (Triggers event)..."
 PUB_RES=$(api_request PATCH "http://localhost:3002/api/articles/$ART_ID/publish" "" "$TOKEN")
-NEW_STATUS=$(echo $PUB_RES | jq -r '.status')
+NEW_STATUS=$(echo $PUB_RES | jq -r '.article.status')
 
 if [ "$NEW_STATUS" != "Published" ]; then
   echo "❌ Article publish failed: $PUB_RES"

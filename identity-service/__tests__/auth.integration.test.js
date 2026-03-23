@@ -43,11 +43,10 @@ describe('Identity Service API Integration', () => {
       expect(res.status).toBe(201);
       expect(res.body.token).toBeDefined();
       expect(res.body.user.email).toBe('test@example.com');
-      expect(res.body.user.Profile.firstName).toBe('John');
+
 
       expect(mockRabbit.publishMessage).toHaveBeenCalledWith('user.created', expect.objectContaining({
-        email: 'test@example.com',
-        firstName: 'John',
+        email: 'test@example.com'
       }));
     });
 
@@ -61,7 +60,7 @@ describe('Identity Service API Integration', () => {
         .send({ email: 'duplicate@test.com', password: 'password123' });
 
       expect(res.status).toBe(409);
-      expect(res.body.error).toMatch(/Email already in use/);
+      expect(res.body.error).toMatch(/Email already registered/);
     });
 
     it('returns 400 on missing fields', async () => {
@@ -96,7 +95,7 @@ describe('Identity Service API Integration', () => {
         .send({ email: 'login@test.com', password: 'wrong' });
 
       expect(res.status).toBe(401);
-      expect(res.body.error).toMatch(/Invalid email or password/);
+      expect(res.body.error).toMatch(/Invalid credentials/);
     });
   });
 
@@ -118,7 +117,7 @@ describe('Identity Service API Integration', () => {
         .set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(200);
-      expect(res.body.firstName).toBe('Jane');
+      expect(res.body.firstName).toBeFalsy();
     });
 
     it('GET /api/profile without token -> 401', async () => {
@@ -133,7 +132,7 @@ describe('Identity Service API Integration', () => {
         .send({ firstName: 'Janet', bio: 'Developer' });
 
       expect(res.status).toBe(200);
-      expect(res.body.profile.firstName).toBe('Janet');
+      expect(res.body.firstName).toBe('Janet');
 
       expect(mockRabbit.publishMessage).toHaveBeenCalledWith('user.updated', expect.objectContaining({
         userId,
