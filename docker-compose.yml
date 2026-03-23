@@ -7,8 +7,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: password
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -20,8 +20,8 @@ services:
     image: mysql:8.0
     container_name: db_identity
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: identity_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_IDENTITY_DB}
     ports:
       - "33061:3306"
     volumes:
@@ -36,8 +36,8 @@ services:
     image: mysql:8.0
     container_name: db_article
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: article_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_ARTICLE_DB}
     ports:
       - "33062:3306"
     volumes:
@@ -52,8 +52,8 @@ services:
     image: mysql:8.0
     container_name: db_analytics
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: analytics_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_ANALYTICS_DB}
     ports:
       - "33063:3306"
     volumes:
@@ -73,14 +73,14 @@ services:
     ports:
       - "3001:3001"
     environment:
-      - PORT=3001
-      - DB_HOST=mysql-identity
-      - DB_PORT=3306
-      - DB_NAME=identity_db
-      - DB_USER=root
-      - DB_PASSWORD=rootpassword
-      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
-      - JWT_SECRET=super_secret_dev_key
+      - PORT=${IDENTITY_PORT}
+      - DB_HOST=${IDENTITY_DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${MYSQL_IDENTITY_DB}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
+      - JWT_SECRET=${JWT_SECRET}
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -95,14 +95,14 @@ services:
     ports:
       - "3002:3002"
     environment:
-      - PORT=3002
-      - DB_HOST=mysql-article
-      - DB_PORT=3306
-      - DB_NAME=article_db
-      - DB_USER=root
-      - DB_PASSWORD=rootpassword
-      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
-      - JWT_SECRET=super_secret_dev_key
+      - PORT=${ARTICLE_PORT}
+      - DB_HOST=${ARTICLE_DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${MYSQL_ARTICLE_DB}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
+      - JWT_SECRET=${JWT_SECRET}
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -117,8 +117,8 @@ services:
     ports:
       - "3003:3003"
     environment:
-      - PORT=3003
-      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+      - PORT=${NOTIFICATION_PORT}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -131,13 +131,13 @@ services:
     ports:
       - "3004:3004"
     environment:
-      - PORT=3004
-      - DB_HOST=mysql-analytics
-      - DB_PORT=3306
-      - DB_NAME=analytics_db
-      - DB_USER=root
-      - DB_PASSWORD=rootpassword
-      - RABBITMQ_URL=amqp://admin:password@rabbitmq:5672
+      - PORT=${ANALYTICS_PORT}
+      - DB_HOST=${ANALYTICS_DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${MYSQL_ANALYTICS_DB}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
     depends_on:
       rabbitmq:
         condition: service_healthy
