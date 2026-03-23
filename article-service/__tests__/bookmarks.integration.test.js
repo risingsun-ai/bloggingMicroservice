@@ -53,7 +53,7 @@ describe('Article Service - Bookmarks Integration', () => {
       .set('Authorization', `Bearer ${readerToken}`);
 
     expect(duplicateRes.status).toBe(409);
-    expect(duplicateRes.body.error).toBe('Bookmark already exists');
+    expect(duplicateRes.body.error).toBe('Already bookmarked');
   });
 
   it('GET /api/bookmarks -> returns user specific bookmarks', async () => {
@@ -66,7 +66,7 @@ describe('Article Service - Bookmarks Integration', () => {
       .set('Authorization', `Bearer ${readerToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.bookmarks).toHaveLength(1);
-    expect(res.body.bookmarks[0].articleId).toBe(articleId);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].articleId).toBe(articleId);
   });
 });

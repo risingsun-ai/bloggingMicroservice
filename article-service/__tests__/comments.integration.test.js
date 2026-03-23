@@ -64,7 +64,7 @@ describe('Article Service - Comments Integration', () => {
       .set('Authorization', `Bearer ${authorToken}`);
 
     expect(likeRes.status).toBe(201);
-    expect(likeRes.body.message).toBe('Comment liked');
+    expect(likeRes.body.commentId).toBe(commentId);
 
     const duplicateRes = await request(app)
       .post(`/api/comments/${commentId}/like`)

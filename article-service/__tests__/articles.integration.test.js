@@ -90,7 +90,7 @@ describe('Article Service - Articles Integration', () => {
       .set('Authorization', `Bearer ${authorToken}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('Published');
+    expect(res.body.article.status).toBe('Published');
 
     expect(mockRabbit.publishMessage).toHaveBeenCalledWith('article.published', expect.objectContaining({
       articleId,
